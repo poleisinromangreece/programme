@@ -4,6 +4,8 @@ Website for the programme and abstracts of the conference
 «Οι πόλεις της Ελλάδας από τον Αύγουστο έως την Τετραρχία: Πολιτισμός – κοινωνία – θεσμοί»
 (Εν Αθήναις Αρχαιολογική Εταιρεία, Αθήνα, 3–5 Δεκεμβρίου 2026).
 
+**Live site:** <https://www.archetai.gr/poleisinromangreece/>
+
 Built with Jekyll and published with GitHub Pages.
 
 ## Structure
@@ -13,6 +15,7 @@ _config.yml          site title, organiser, dates
 _layouts/            page templates (default, page, abstract)
 assets/css/style.css styles
 index.md             programme (GENERATED from the Excel – do not edit by hand)
+_includes/pre-programme.html  committees and online attendance (edit by hand)
 abstracts/*.md       one page per paper
 _build/build.py      regenerates index.md from the Excel (not published)
 ```

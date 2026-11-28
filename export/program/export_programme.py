@@ -32,7 +32,7 @@ def find_browser():
     raise ValueError("Install Microsoft Edge or Google Chrome to print the PDF.")
 
 
-def render(root, settings, booklet=False, trifold=False):
+def render(root, settings, booklet=False, trifold=False, cover_theme=None):
     site = yaml.safe_load((root / "_config.yml").read_text(encoding="utf-8-sig"))
     source = (root / "index.md").read_text(encoding="utf-8-sig")
     _, metadata, body = source.split("---", 2)
@@ -128,7 +128,7 @@ def render(root, settings, booklet=False, trifold=False):
 </section>"""
 
     if trifold:
-        return render_trifold(soup, venue, page, site, site_text, settings)
+        return render_trifold(soup, venue, page, site, site_text, settings, cover_theme)
 
     return f"""<!doctype html>
 <html lang="{site_text('lang')}">
@@ -182,7 +182,8 @@ TRIFOLD_SCRIPT = r"""
             added.push(table);
             if (!heading && day) {
               const cont = document.createElement("tbody");
-              cont.innerHTML = `<tr class="day-cont"><td colspan="2">${day} (συνέχεια)</td></tr>`;
+              cont.innerHTML = `<tr class="day-cont"><td colspan="2">${day} (συνέχεια)</td></tr>` +
+                '<tr class="day-cont-space"><td colspan="2"></td></tr>';
               table.append(cont);
               added.push(cont);
             }
@@ -205,9 +206,16 @@ TRIFOLD_SCRIPT = r"""
     return true;
   }
 
-  let fitted = false;
+  // Largest size that fits: first in quarter points, then refined in steps of 0.05 pt.
+  let fitted = false, best = opts.min;
   for (let pt = opts.max; pt >= opts.min - 1e-9; pt -= 0.25) {
-    if (layout(+pt.toFixed(2))) { fitted = true; break; }
+    if (layout(+pt.toFixed(2))) { fitted = true; best = +pt.toFixed(2); break; }
+  }
+  if (fitted) {
+    for (let pt = Math.min(best + 0.2, opts.max); pt > best + 1e-9; pt -= 0.05) {
+      if (layout(+pt.toFixed(2))) { best = +pt.toFixed(2); break; }
+    }
+    layout(best);
   }
   if (!fitted) {
     // Still too long at the smallest size: add extra panels so that nothing is lost.
@@ -230,7 +238,7 @@ TRIFOLD_SCRIPT = r"""
 """
 
 
-def render_trifold(soup, venue, page, site, site_text, settings):
+def render_trifold(soup, venue, page, site, site_text, settings, cover_theme=None):
     """A4 landscape, folded in three (roll fold).
 
     Page 1 (outside): A inside flap | B back | C front cover (laid out like the poster).
@@ -238,8 +246,17 @@ def render_trifold(soup, venue, page, site, site_text, settings):
     The programme flows through the panels in settings["trifold"]["order"] and the type size
     shrinks until everything fits.
     """
-    options = {"order": ["D", "E", "F", "A"], "max_font_pt": 9, "min_font_pt": 6}
+    options = {"order": ["D", "E", "F", "A", "B"], "max_font_pt": 12, "min_font_pt": 6}
     options.update(settings.get("trifold", {}))
+    theme = cover_theme or options.get("cover_theme", "light")
+    if theme not in ("light", "poster", "bw"):
+        raise ValueError(f'Unknown cover_theme "{theme}": use "light", "poster" or "bw".')
+    if theme == "poster":
+        # colours and layout of the conference poster: petrol blue, white type, white logo
+        options.update(options.get("poster_theme", {}))
+    elif theme == "bw":
+        # black and white, for printing in greyscale
+        options.update(options.get("bw_theme", {}))
 
     # Two columns fit a 99 mm panel better than four: time | speakers + title.
     for table in soup.select("table"):
@@ -273,12 +290,27 @@ def render_trifold(soup, venue, page, site, site_text, settings):
             raise ValueError(f"Image for trifold.{key} not found: {path}")
         return f'<img class="{css_class}" src="{path.as_uri()}" alt="{escape(alt, quote=True)}">'
 
+    # The seal as an image and the society's name as text, so the name can be set large;
+    # without a seal image the whole logo image (cover_logo) is used.
+    if options.get("cover_seal"):
+        name = "<br>".join(escape(line) for line in options.get("cover_organiser_lines") or [str(site["organiser"])])
+        note = escape(options.get("cover_organiser_note", ""))
+        organiser = (f'{image("cover_seal", "cover-seal", str(site["organiser"]))}'
+                     f'<p class="cover-organiser">{name}{f"<span>{note}</span>" if note else ""}</p>')
+    else:
+        organiser = image("cover_logo", "cover-logo", str(site["organiser"]))
     title_lines = options.get("cover_title") or [str(site["title"])]
     title = "<br>".join(escape(line) for line in title_lines)
     arch = image("cover_image", "cover-image")
+    background = ""
+    if filename := options.get("cover_background_image"):
+        path = (HERE / filename).resolve()
+        if not path.is_file():
+            raise ValueError(f"Image for trifold.cover_background_image not found: {path}")
+        background = f" --cover-bg-image: url('{path.as_uri()}');"
     cover = f"""
 <div class="cover">
-<div class="cover-top">{image("cover_logo", "cover-logo", str(site["organiser"]))}</div>
+<div class="cover-top">{organiser}</div>
 <p class="cover-label">{escape(options.get("cover_label", ""))}</p>
 <p class="conference-title">{title}</p>
 <p class="subtitle">{site_text("subtitle")}</p>
@@ -299,8 +331,8 @@ def render_trifold(soup, venue, page, site, site_text, settings):
 <title>{escape(page['title'])} · {site_text('title')}</title>
 <link rel="stylesheet" href="{(HERE / 'print.css').as_uri()}">
 </head>
-<body class="trifold">
-<section class="sheet outside" style="--cover-bg: {escape(options.get('cover_background', '#f4f1e8'), quote=True)}; --cover-image-bg: {escape(options.get('cover_image_background', '#4e1818'), quote=True)}">{panel("A")}{panel("B")}<div class="panel cover-panel" data-panel="C">{cover}</div></section>
+<body class="trifold theme-{theme}">
+<section class="sheet outside" style="--cover-bg: {escape(options.get('cover_background', '#f4f1e8'), quote=True)}; --cover-image-bg: {escape(options.get('cover_image_background', '#4e1818'), quote=True)}; --cover-text: {escape(options.get('cover_text', '#292929'), quote=True)};{background}">{panel("A")}{panel("B")}<div class="panel cover-panel" data-panel="C">{cover}</div></section>
 <section class="sheet inside">{panel("D")}{panel("E")}{panel("F")}</section>
 <div id="flow">{soup}{venue}</div>
 <script type="application/json" id="trifold-options">{order}</script>
@@ -316,14 +348,19 @@ def main():
     parser.add_argument("--booklet", action="store_true", help="Use larger type and mirrored booklet margins")
     parser.add_argument("--trifold", action="store_true",
                         help="A4 landscape leaflet folded in three (outside and inside pages)")
+    parser.add_argument("--cover-theme", choices=["light", "poster", "bw"],
+                        help="Leaflet colours: light, poster (colours of the poster) or bw "
+                             "(black and white); default: settings.json")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     try:
         settings = json.loads((HERE / "settings.json").read_text(encoding="utf-8-sig"))
         if args.booklet and args.trifold:
             raise ValueError("Choose either --booklet or --trifold.")
-        html = render(args.source.resolve(), settings, booklet=args.booklet, trifold=args.trifold)
-        filename = ("programme-trifold.pdf" if args.trifold else
+        html = render(args.source.resolve(), settings, booklet=args.booklet, trifold=args.trifold,
+                      cover_theme=args.cover_theme)
+        theme = args.cover_theme or settings.get("trifold", {}).get("cover_theme", "light")
+        filename = (f"programme-trifold{'' if theme == 'light' else '-' + theme}.pdf" if args.trifold else
                     "programme-booklet.pdf" if args.booklet else "programme.pdf")
         output = (args.output or HERE / filename).resolve()
         # Publish the PDF only after the browser has produced a complete file.

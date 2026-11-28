@@ -45,6 +45,9 @@ to show the line with no name.
 
 Settings at the top of `build.py`: dates of the three days, page intro, URL
 pattern of the abstracts, and the speaker → abstract-file table (`SLUGS`).
+`EXTRA_NAV` adds the buttons shown before the day buttons (committees, online
+attendance); their sections live in `_includes/pre-programme.html`, which the
+build inserts after the buttons but never rewrites, so edit it by hand.
 A new speaker needs a new line in `SLUGS` and a new file in `abstracts/`.
 Affiliations are kept in the `affiliation:` field of each abstract and are
 added to `authors` in parentheses.

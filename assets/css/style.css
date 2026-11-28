@@ -80,15 +80,68 @@ main { padding-top: 24px; }
 
 /* ---------- programme ---------- */
 .day-nav {
-  display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: center;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
   font-family: "Noto Sans", Arial, sans-serif; font-size: 0.95rem;
   margin: 8px 0 0;
 }
+.nav-group { display: flex; flex-wrap: wrap; gap: 8px 12px; justify-content: center; }
 .day-nav a {
   text-decoration: none; border: 1px solid var(--band-dark); border-radius: 4px;
   padding: 5px 14px; color: var(--ink); background: var(--band);
 }
-.day-nav a:hover { border-color: var(--accent); color: #fff; background: var(--accent); }
+/* information buttons (committees, online): outlined, to set them apart from the days */
+.nav-info a { background: var(--bg); border-color: var(--accent); color: var(--accent-dark); }
+.day-nav a:hover, .day-nav a:focus-visible { border-color: var(--accent); color: #fff; background: var(--accent); }
+
+/* phones: five equal full-width buttons, the two groups slightly apart */
+@media (max-width: 640px) {
+  .day-nav { align-items: stretch; gap: 14px; max-width: 380px; margin: 8px auto 0; }
+  .nav-group { flex-direction: column; gap: 8px; }
+  .day-nav a { text-align: center; padding: 9px 12px; line-height: 1.35; }
+}
+
+/* ---------- PDF downloads (links, not buttons, so they don't read as navigation) ---------- */
+.downloads {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 28px;
+  margin: 18px 0 0;
+  font-family: "Noto Sans", Arial, sans-serif; font-size: 0.92rem;
+}
+.downloads a {
+  display: inline-flex; align-items: center; gap: 7px;
+  color: var(--accent-dark);
+  text-decoration-line: underline; text-decoration-thickness: 1px;
+  text-decoration-color: var(--rule); text-underline-offset: 3px;
+}
+.downloads a::before {               /* download arrow */
+  content: ""; flex: none; width: 15px; height: 15px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7 1h2v8.2l2.8-2.8 1.4 1.4L8 13 2.8 7.8l1.4-1.4L7 9.2zM2 14h12v1.5H2z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M7 1h2v8.2l2.8-2.8 1.4 1.4L8 13 2.8 7.8l1.4-1.4L7 9.2zM2 14h12v1.5H2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.downloads a:hover, .downloads a:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
+@media (max-width: 640px) {
+  .downloads { flex-direction: column; align-items: flex-start; gap: 10px; padding: 0 4px; max-width: 380px; margin: 18px auto 0; text-align: left; }
+}
+
+/* ---------- committees / online attendance ---------- */
+.info-section h3 {
+  font-size: 1.1rem; color: var(--accent); margin: 1.6rem 0 0.7rem;
+}
+.committee {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 32px;
+}
+.committee li { padding-left: 12px; border-left: 2px solid var(--rule-light); line-height: 1.4; }
+.committee .name { display: block; font-weight: 600; }
+.committee .role {
+  display: block; margin-top: 2px;
+  font-family: "Noto Sans", Arial, sans-serif; font-size: 0.88rem; color: var(--muted);
+}
+.online p { margin: 12px 0 0; }
+.online .note { font-style: italic; color: var(--muted); margin-top: 4px; }
+@media (max-width: 640px) {
+  .committee { grid-template-columns: 1fr; gap: 12px; }
+}
 
 h2 {
   font-size: 1.4rem;
@@ -205,10 +258,13 @@ h2 + table tr.independent-session td { border-top: none; }
 
 /* Conference identity */
 .conference-logo { display: inline-block; max-width: 100%; line-height: 0; }
-.conference-logo img { display: block; width: 238px; height: auto; max-width: 100%; max-height: 304px; margin: 0 auto; }
+.conference-logo img { display: block; width: 190px; height: auto; max-width: 100%; max-height: 243px; margin: 0 auto; }
 
 .conference-title { margin: 12px auto 0 !important; max-width: 840px; }
-.day-nav + h2 { margin-top: 2rem; }
+.day-nav + h2,
+.day-nav + .info-section h2,
+.downloads + .info-section h2,
+.downloads + h2 { margin-top: 2rem; }
 
 /* Compact identity on abstract pages keeps the paper above the fold. */
 .abstract-masthead {

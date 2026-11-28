@@ -24,9 +24,10 @@
       "D",
       "E",
       "F",
-      "A"
+      "A",
+      "B"
     ],
-    "max_font_pt": 9,
+    "max_font_pt": 12,
     "min_font_pt": 6,
     "cover_label": "ΔΙΕΘΝΕΣ ΣΥΝΕΔΡΙΟ",
     "cover_title": [
@@ -34,9 +35,30 @@
       "από τον Αύγουστο έως την Τετραρχία"
     ],
     "cover_logo": "cover-society-logo.png",
+    "cover_seal": "cover-seal.png",
+    "cover_organiser_lines": [
+      "Η ΕΝ ΑΘΗΝΑΙΣ",
+      "ΑΡΧΑΙΟΛΟΓΙΚΗ ΕΤΑΙΡΕΙΑ"
+    ],
+    "cover_organiser_note": "έτος ίδρυσης 1837",
     "cover_image": "cover-arch.png",
     "cover_qr": "cover-qr.png",
     "cover_background": "#f4f1e8",
-    "cover_image_background": "#4e1818"
+    "cover_image_background": "#4e1818",
+    "cover_theme": "light",
+    "poster_theme": {
+      "cover_logo": "cover-society-logo-white.png",
+      "cover_background": "#133c50",
+      "cover_background_image": "cover-poster-background.jpg",
+      "cover_text": "#ffffff",
+      "cover_image_background": "#4e1818",
+      "cover_seal": "cover-seal-white.png"
+    },
+    "bw_theme": {
+      "cover_background": "#ffffff",
+      "cover_background_image": "",
+      "cover_text": "#000000",
+      "cover_image_background": "transparent"
+    }
   }
 }

@@ -61,21 +61,37 @@ Print both pages on one sheet, double-sided, **flip on short edge**, at
 100 % (no "fit to page"). With the outside facing you, fold the left third
 (the inside flap) in first, then fold the cover over it.
 
-The programme runs through the inside panels and then the inside flap, and the
-type size is reduced (from 9 pt down to 6 pt) until it fits. Adjust this in the
+The programme runs through the inside panels, the inside flap and the back,
+in the largest type size (from 12 pt down to 6 pt) that fits. Adjust this in the
 `trifold` section of `settings.json`:
 
 - `order` — the panels the programme flows through: `D`, `E`, `F` are the
   inside panels from left to right, `A` is the inside flap and `B` the back.
-  Add `"B"` if the programme does not fit at a readable size.
+  Remove `"B"` to keep the back free (the type then gets smaller).
 - `max_font_pt`, `min_font_pt` — largest and smallest type size to try. If it
   still does not fit at the smallest size, an extra page is added so that
   nothing is lost.
-- The cover is laid out like the poster: `cover_logo`, `cover_label`,
+- The cover is laid out like the poster: the seal (`cover_seal`) with the society's
+  name set as text beside it (`cover_organiser_lines`, `cover_organiser_note`;
+  remove `cover_seal` to use the whole logo image `cover_logo` instead), `cover_label`,
   `cover_title` (one entry per line), `cover_image` (the arch drawing),
   `cover_qr` (links to https://www.archetai.gr/poleisinromangreece/),
   `cover_background` and `cover_image_background`. The images are the
   `cover-*.png` files in this folder; leave a setting empty to drop that item.
+
+Three versions are available:
+
+- `python .\export_programme.py --trifold` — light cover (`programme-trifold.pdf`);
+- `python .\export_programme.py --trifold --cover-theme poster` — the colours of the
+  poster: petrol-blue cover with white type and the white society logo, and the same
+  blue for headings in the programme (`programme-trifold-poster.pdf`);
+- `python .\export_programme.py --trifold --cover-theme bw` — black and white, for a
+  greyscale printer (`programme-trifold-bw.pdf`).
+
+Set `cover_theme` in `settings.json` to choose the default (`light`, `poster` or `bw`).
+The black-and-white colours are under `bw_theme`. The poster colours and
+images are under `poster_theme` (`cover-society-logo-white.png`,
+`cover-poster-background.jpg`).
 
 Chair names, the map and the other settings above apply to the leaflet too.
 
