@@ -9,5 +9,8 @@ layout: default
     <p class="authors">{{ page.authors }}</p>
     {% if page.affiliation and page.affiliation != "" %}<p class="affiliation">{{ page.affiliation }}</p>{% endif %}
   </div>
+  {% if page.handout and page.handout != "" %}
+  <p class="downloads abstract-downloads"><a href="{{ '/assets/handouts/' | append: page.handout | relative_url }}">Handout της ανακοίνωσης (PDF)</a></p>
+  {% endif %}
   {{ content }}
 </article>

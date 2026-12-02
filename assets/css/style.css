@@ -238,6 +238,10 @@ h2 + table tr.independent-session td { border-top: none; }
 }
 .abstract p { text-align: left; hyphens: manual; overflow-wrap: break-word; }
 .abstract hr { border: none; border-top: 1px solid var(--rule-light); margin: 32px 0 12px; }
+.abstract-downloads { justify-content: flex-start; margin: -12px 0 24px; }
+@media (max-width: 640px) {
+  .abstract-downloads { max-width: none; margin: -12px 0 24px; padding: 0; }
+}
 
 .intro { text-align: center; color: var(--muted); font-style: italic; margin: 4px 0 12px; }
 

@@ -17,6 +17,7 @@ assets/css/style.css styles
 index.md             programme (GENERATED from the Excel – do not edit by hand)
 _includes/pre-programme.html  committees and online attendance (edit by hand)
 abstracts/*.md       one page per paper
+assets/handouts/     speakers' handouts (PDF), linked from their abstract page
 _build/build.py      regenerates index.md from the Excel (not published)
 ```
 
@@ -32,4 +33,10 @@ Edit the text in `abstracts/<Name>.md` below the front matter. The `title` and
 `authors` lines come from the Excel and are overwritten by `build.py`; change
 affiliations in the `affiliation:` line.
 
+## Adding a handout
 
+1. Copy the PDF into `assets/handouts/` (e.g. `assets/handouts/Theodorou_Handout.pdf`).
+2. In the speaker's `abstracts/<Name>.md`, add a line to the front matter:
+   `handout: "Theodorou_Handout.pdf"`
+3. The abstract page then shows a "Handout της ανακοίνωσης (PDF)" link under the
+   speaker's name. `build.py` keeps this line when it rebuilds.
