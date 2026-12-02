@@ -139,6 +139,8 @@ main { padding-top: 24px; }
 }
 .online p { margin: 12px 0 0; }
 .online .note { font-style: italic; color: var(--muted); margin-top: 4px; }
+.online .zoom-link { margin-top: 6px; font-family: "Noto Sans", Arial, sans-serif; font-size: 1.05rem; overflow-wrap: anywhere; }
+.online .zoom-link a { color: var(--accent-dark); font-weight: 600; }
 @media (max-width: 640px) {
   .committee { grid-template-columns: 1fr; gap: 12px; }
 }
