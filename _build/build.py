@@ -29,7 +29,8 @@ PROGRAMME_URL = '{{ site.baseurl }}/'          # where index.md is served
 # _includes/PRE_PROGRAMME_INCLUDE, which is inserted between the buttons and the first day.
 EXTRA_NAV = [('committees', 'Επιστημονική και Οργανωτική Επιτροπή'), ('online', 'Διαδικτυακή Παρακολούθηση')]
 PRE_PROGRAMME_INCLUDE = 'pre-programme.html'   # '' = none
-# download links shown under the buttons: (file in assets/pdf/, file name offered to the visitor, label).
+# download links shown under the buttons: (file in assets/pdf/, unused, label). They open in a new tab:
+# archetai.gr shows the site in a sandboxed iframe that blocks downloads and PDFs inside the frame.
 # To update a PDF, replace the file in assets/pdf/ under the same name.
 DOWNLOADS = [('programme.pdf', 'Programma_3-5-12-2026.pdf', 'Κατεβάστε το πρόγραμμα σε μορφή PDF'),
              ('abstracts-book.pdf', 'Perilipseis_3-5-12-2026.pdf', 'Κατεβάστε τις περιλήψεις των ανακοινώσεων σε μορφή PDF')]
@@ -148,7 +149,7 @@ def render(days):
            + (('<div class="nav-group nav-info">' + ''.join(f'<a href="#{a}">{esc(t)}</a>' for a, t in EXTRA_NAV) + '</div>') if EXTRA_NAV else '')
            + '<div class="nav-group nav-days">' + ''.join(f'<a href="#day-{n}">{esc(short_label(d["label"], n))}</a>' for n, d in enumerate(days, 1)) + '</div>'
            + '</nav>', '',
-           *(['<div class="downloads">' + ''.join(f'<a href="{{{{ site.baseurl }}}}/assets/pdf/{f}" download="{n}">{esc(t)}</a>' for f, n, t in DOWNLOADS) + '</div>', '']
+           *(['<div class="downloads">' + ''.join(f'<a href="{{{{ site.baseurl }}}}/assets/pdf/{f}" target="_blank" rel="noopener">{esc(t)}</a>' for f, n, t in DOWNLOADS) + '</div>', '']
              if DOWNLOADS else []),
            *(['{% include ' + PRE_PROGRAMME_INCLUDE + ' %}', ''] if PRE_PROGRAMME_INCLUDE else [])]
     for n, d in enumerate(days, 1):

@@ -9,7 +9,7 @@ published: true
 
 <nav class="day-nav"><div class="nav-group nav-info"><a href="#committees">Επιστημονική και Οργανωτική Επιτροπή</a><a href="#online">Διαδικτυακή Παρακολούθηση</a></div><div class="nav-group nav-days"><a href="#day-1">Πέμπτη 3 Δεκεμβρίου</a><a href="#day-2">Παρασκευή 4 Δεκεμβρίου</a><a href="#day-3">Σάββατο 5 Δεκεμβρίου</a></div></nav>
 
-<div class="downloads"><a href="{{ site.baseurl }}/assets/pdf/programme.pdf" download="Programma_3-5-12-2026.pdf">Κατεβάστε το πρόγραμμα σε μορφή PDF</a><a href="{{ site.baseurl }}/assets/pdf/abstracts-book.pdf" download="Perilipseis_3-5-12-2026.pdf">Κατεβάστε τις περιλήψεις των ανακοινώσεων σε μορφή PDF</a></div>
+<div class="downloads"><a href="{{ site.baseurl }}/assets/pdf/programme.pdf" target="_blank" rel="noopener">Κατεβάστε το πρόγραμμα σε μορφή PDF</a><a href="{{ site.baseurl }}/assets/pdf/abstracts-book.pdf" target="_blank" rel="noopener">Κατεβάστε τις περιλήψεις των ανακοινώσεων σε μορφή PDF</a></div>
 
 {% include pre-programme.html %}
 
